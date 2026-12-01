@@ -19,12 +19,12 @@ def runNo = System.getenv('GITHUB_RUN_NUMBER') ? System.getenv('GITHUB_RUN_NUMBE
 
 android {
     namespace 'id.pandu.monitoringclient'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'id.pandu.monitoringolt'
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode 1000 + runNo          // naik otomatis tiap build GitHub, supaya APK baru bisa menimpa yang lama
         versionName '2.0.' + runNo
         buildConfigField 'String', 'BASE_URL', "\"${dashUrl}\""
