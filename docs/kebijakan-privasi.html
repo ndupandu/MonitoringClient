@@ -29,7 +29,7 @@ th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-ali
 <table>
 <tr><th>Data</th><th>Untuk apa</th></tr>
 <tr><td>Data akun: nama, nama pengguna, kata sandi (disimpan terenkripsi di server kami), peran pengguna</td><td>Masuk ke dashboard dan mengatur hak akses.</td></tr>
-<tr><td>Lokasi (perkiraan dan tepat), termasuk saat aplikasi berjalan di latar belakang</td><td>Hanya untuk fitur teknisi: menampilkan "teknisi OTW" dan "teknisi sampai" pada tiket, serta peta. Lokasi dibagikan hanya setelah pengguna mengaktifkan berbagi lokasi dan memberi izin.</td></tr>
+<tr><td>Lokasi (perkiraan dan tepat), termasuk saat aplikasi berjalan di latar belakang</td><td>Hanya untuk fitur teknisi: menampilkan "teknisi OTW" dan "teknisi sampai" pada tiket, serta peta. Berbagi lokasi hanya berlaku untuk akun berperan teknisi. Lokasi mulai dibagikan setelah teknisi masuk (login) dan memberi izin lokasi, ditandai notifikasi tetap "Lokasi dibagikan ke NOC", dan berhenti saat teknisi keluar dari akun atau mengetuk "Berhenti" pada notifikasi itu.</td></tr>
 <tr><td>Foto dari kamera atau berkas yang Anda pilih</td><td>Foto bukti pekerjaan dan dokumen pada tiket atau data pelanggan.</td></tr>
 <tr><td>Audio dari mikrofon</td><td>Hanya untuk fitur suara pada Kantor 3D, setelah Anda memberi izin mikrofon.</td></tr>
 <tr><td>Token perangkat untuk notifikasi (Firebase Cloud Messaging)</td><td>Mengirim notifikasi tiket dan pemberitahuan.</td></tr>
@@ -74,7 +74,7 @@ Situbondo, Jawa Timur, Indonesia</p>
 
 <div class="card" lang="en">
 <h2 style="margin-top:0">Summary in English</h2>
-<p>Palapanet Connect is an Android app for accessing the Palapanet Situbondo operations dashboard (network monitoring, tickets, billing, 3D office). We process account data, location (including background location, only for the technician live-location feature after the user enables it), photos from the camera, microphone audio (3D office voice feature, after permission), and a Firebase Cloud Messaging device token for notifications. Data is stored on our own server over HTTPS. We do not sell data or show third-party ads. Users may request access, correction, or deletion by contacting <a href="mailto:pandutripan123@gmail.com">pandutripan123@gmail.com</a>. The app is intended for users aged 18 and over.</p>
+<p>Palapanet Connect is an Android app for accessing the Palapanet Situbondo operations dashboard (network monitoring, tickets, billing, 3D office). We process account data, location (including background location, only for the technician live-location feature: it starts after a technician account signs in and grants location permission, shows a persistent notification, and stops when the user signs out or taps Stop on the notification), photos from the camera, microphone audio (3D office voice feature, after permission), and a Firebase Cloud Messaging device token for notifications. Data is stored on our own server over HTTPS. We do not sell data or show third-party ads. Users may request access, correction, or deletion by contacting <a href="mailto:pandutripan123@gmail.com">pandutripan123@gmail.com</a>. The app is intended for users aged 18 and over.</p>
 </div>
 </main>
 </body>
