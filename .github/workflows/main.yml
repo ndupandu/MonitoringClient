@@ -57,9 +57,20 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleRelease bundleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: MonitoringClient-apk
           path: app/build/outputs/apk/release/*.apk
+
+      - name: Periksa tanda tangan AAB
+        run: |
+          if [ -z "$KEYSTORE_FILE" ]; then
+            echo "::warning::AAB ini ditandatangani kunci debug. Play Console akan menolaknya. Isi secret KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD lalu build ulang."
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonitoringClient-aab
+          path: app/build/outputs/bundle/release/*.aab

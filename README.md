@@ -22,7 +22,7 @@ Tanpa keystore ini, tiap build GitHub memakai kunci debug yang berbeda, sehingga
 (harus uninstall dulu). Jangan commit `release.jks`, jangan hilangkan.
 
 ## Build
-Push ke `main` atau Actions > Build APK > Run workflow. APK ada di Artifacts (`MonitoringClient-apk`).
+Push ke `main` atau Actions > Build APK > Run workflow. APK ada di Artifacts (`MonitoringClient-apk`), AAB untuk Play Store di `MonitoringClient-aab` (wajib keystore rilis).
 Nomor versi naik otomatis tiap build.
 
 ## FCM
