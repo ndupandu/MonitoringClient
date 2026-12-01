@@ -1,6 +1,6 @@
-# Monitoring Client (APK)
+# Palapanet Connect (APK)
 
-Pembungkus dashboard "Monitoring Client by Pandu" dalam WebView, dengan notifikasi e-tiket lewat FCM.
+Pembungkus dashboard "Palapanet Connect" dalam WebView, dengan notifikasi e-tiket lewat FCM.
 Fitur: unggah foto, kamera (foto bukti), lokasi (GPS), unduh CSV, buka tautan Maps/WhatsApp di aplikasi lain,
 sesi login bertahan, halaman "tidak bisa terhubung" dengan tombol coba lagi, tap notifikasi membuka e-tiket.
 
