@@ -78,12 +78,14 @@ public class MainActivity extends AppCompatActivity {
 
         permLauncher = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), res -> {
             if (res.containsKey(Manifest.permission.POST_NOTIFICATIONS)) askBatteryExemption();
-            if (pendingWebPerm != null && res.containsKey(Manifest.permission.CAMERA)) {
-                if (Boolean.TRUE.equals(res.get(Manifest.permission.CAMERA))) {
-                    pendingWebPerm.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
-                } else {
-                    pendingWebPerm.deny();
+            if (pendingWebPerm != null && (res.containsKey(Manifest.permission.CAMERA) || res.containsKey(Manifest.permission.RECORD_AUDIO))) {
+                // beri izin web hanya untuk sumber daya yang izin Android-nya sudah diberikan (kamera / mikrofon)
+                java.util.ArrayList<String> ok = new java.util.ArrayList<>();
+                for (String r : pendingWebPerm.getResources()) {
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r) && has(Manifest.permission.CAMERA)) ok.add(r);
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && has(Manifest.permission.RECORD_AUDIO)) ok.add(r);
                 }
+                if (ok.isEmpty()) pendingWebPerm.deny(); else pendingWebPerm.grant(ok.toArray(new String[0]));
                 pendingWebPerm = null;
             }
             if (pendingGeoCb != null && res.containsKey(Manifest.permission.ACCESS_FINE_LOCATION)) {
@@ -215,16 +217,22 @@ public class MainActivity extends AppCompatActivity {
             public void onPermissionRequest(final PermissionRequest req) {
                 runOnUiThread(() -> {
                     if (!sameHost(req.getOrigin().getHost())) { req.deny(); return; }
-                    boolean cam = false;
+                    boolean cam = false, mic = false;
                     for (String r : req.getResources()) {
                         if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) cam = true;
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) mic = true;
                     }
-                    if (!cam) { req.deny(); return; }
-                    if (has(Manifest.permission.CAMERA)) {
-                        req.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    if (!cam && !mic) { req.deny(); return; }
+                    java.util.ArrayList<String> need = new java.util.ArrayList<>();
+                    java.util.ArrayList<String> okNow = new java.util.ArrayList<>();
+                    if (cam) { if (has(Manifest.permission.CAMERA)) okNow.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE); else need.add(Manifest.permission.CAMERA); }
+                    if (mic) { if (has(Manifest.permission.RECORD_AUDIO)) okNow.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE); else need.add(Manifest.permission.RECORD_AUDIO); }
+                    if (need.isEmpty()) {
+                        req.grant(okNow.toArray(new String[0]));
                     } else {
+                        if (pendingWebPerm != null) pendingWebPerm.deny();
                         pendingWebPerm = req;
-                        permLauncher.launch(new String[]{Manifest.permission.CAMERA});
+                        permLauncher.launch(need.toArray(new String[0]));
                     }
                 });
             }
