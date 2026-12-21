@@ -256,9 +256,12 @@ public class MainActivity extends AppCompatActivity {
                 if (has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)) {
                     cb.invoke(origin, true, false);
                 } else {
-                    pendingGeoCb = cb;
-                    pendingGeoOrigin = origin;
-                    permLauncher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+                    final String org = origin;
+                    runOnUiThread(() -> showLocationDisclosure(() -> {
+                        pendingGeoCb = cb;
+                        pendingGeoOrigin = org;
+                        permLauncher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+                    }, () -> cb.invoke(org, false, false)));
                 }
             }
         });
@@ -328,9 +331,32 @@ public class MainActivity extends AppCompatActivity {
             beginLocationSharing();
         } else if (!locAsked) {
             locAsked = true;
-            pendingLocStart = true;
-            permLauncher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+            // Kebijakan Google Play (Prominent Disclosure): penjelasan HARUS tampil sebelum dialog izin sistem.
+            showLocationDisclosure(() -> {
+                pendingLocStart = true;
+                permLauncher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+            }, null);
         }
+    }
+
+    /**
+     * Penjelasan lokasi yang tampil SEBELUM dialog izin sistem (syarat Prominent Disclosure and Consent, Google Play).
+     * Tidak bisa ditutup dengan mengetuk di luar dialog; izin sistem hanya diminta bila pengguna menekan "Setuju".
+     */
+    private void showLocationDisclosure(Runnable onAgree, Runnable onDecline) {
+        new AlertDialog.Builder(this)
+                .setTitle("Penggunaan data lokasi")
+                .setMessage("PalapaNet Connect mengumpulkan data lokasi perangkat Anda (akurat dan perkiraan), "
+                        + "termasuk saat aplikasi ditutup atau tidak sedang digunakan.\n\n"
+                        + "Untuk apa: menampilkan posisi teknisi di peta NOC serta notifikasi \"teknisi OTW\" dan \"teknisi sampai\" pada tiket. "
+                        + "Berlaku hanya untuk akun teknisi.\n\n"
+                        + "Dibagikan ke siapa: hanya ke server Palapanet dan tim NOC. Tidak dijual dan tidak dibagikan ke pihak ketiga untuk iklan.\n\n"
+                        + "Selama berbagi lokasi aktif, ada notifikasi tetap \"Lokasi dibagikan ke NOC\". "
+                        + "Berhenti dengan keluar dari akun atau mengetuk \"Berhenti\" pada notifikasi itu.")
+                .setCancelable(false)
+                .setPositiveButton("Setuju", (d, w) -> { if (onAgree != null) onAgree.run(); })
+                .setNegativeButton("Tidak, terima kasih", (d, w) -> { if (onDecline != null) onDecline.run(); })
+                .show();
     }
 
     private void beginLocationSharing() {
@@ -351,16 +377,19 @@ public class MainActivity extends AppCompatActivity {
         sp.edit().putBoolean("bgloc_asked", true).apply();
         new AlertDialog.Builder(this)
                 .setTitle("Lokasi di latar belakang")
-                .setMessage("Agar NOC tetap melihat posisi Anda saat aplikasi ditutup atau layar mati, pilih \"Izinkan sepanjang waktu\" untuk lokasi. "
+                .setMessage("PalapaNet Connect mengumpulkan data lokasi Anda saat aplikasi ditutup atau layar mati, "
+                        + "agar NOC tetap melihat posisi teknisi dan tiket pekerjaan tetap akurat. Data hanya dikirim ke server Palapanet dan tim NOC.\n\n"
+                        + "Pada layar berikutnya, pilih \"Izinkan sepanjang waktu\" untuk lokasi. "
                         + "Selama berbagi lokasi aktif, ada notifikasi tetap \"Lokasi dibagikan ke NOC\". Berhenti dengan keluar dari akun.")
-                .setPositiveButton("Lanjut", (d, w) -> {
+                .setCancelable(false)
+                .setPositiveButton("Setuju", (d, w) -> {
                     try {
                         permLauncher.launch(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION});
                     } catch (Exception e) {
                         startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
                     }
                 })
-                .setNegativeButton("Nanti", null)
+                .setNegativeButton("Tidak, terima kasih", null)
                 .show();
     }
 
